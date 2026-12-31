@@ -45,8 +45,8 @@ class Leapfrog(TemporalSolver):
                 psi_2 = 2 * dt * (H(tn) @ psi_1) + psi_0
                 psi_0, psi_1 = psi_1, psi_2
 
-                pbar.update(dt)
                 tn += dt
+                pbar.progress(tn)
 
                 # store data every :code:`dt_storage`seconds
                 if tn // dt_storage > len(psi):

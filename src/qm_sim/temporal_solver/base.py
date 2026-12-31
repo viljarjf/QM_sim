@@ -47,13 +47,26 @@ class TemporalSolver(ABC):
         self.output_shape = output_shape
 
     def tqdm(self, t_start: float, t_end: float, enable: bool) -> tqdm:
+        total = max(t_end - t_start, 0.0)
         pbar = tqdm(
-            desc=self.name + " solver", total=t_end - t_start, disable=not enable
+            desc=self.name + " solver",
+            total=total,
+            disable=not enable,
+            bar_format="{l_bar}{bar}| {n:#.02g}/{total:#.02g}",
         )
-        pbar.bar_format = "{l_bar}{bar}| {n:#.02g}/{total:#.02g}"
 
-        # Add func to update with t, not dt
-        pbar.progress = lambda t: pbar.update(t - pbar.n)
+        # Add func to update with t, clamped to [0, total] to avoid TqdmWarning
+        def progress(t: float) -> None:
+            target = min(max(t - t_start, 0.0), total)
+            delta = target - pbar.n
+            if delta > 0:
+                if pbar.n + delta > total:
+                    pbar.n = total
+                    pbar.refresh()
+                else:
+                    pbar.update(delta)
+
+        pbar.progress = progress
 
         return pbar
 

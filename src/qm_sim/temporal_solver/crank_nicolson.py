@@ -67,8 +67,8 @@ class CrankNicolson(TemporalSolver):
                     rhs,
                 )
 
-                pbar.update(dt)
                 tn += dt
+                pbar.progress(tn)
 
                 # store data every :code:`dt_storage`seconds
                 if tn // dt_storage > len(psi):
