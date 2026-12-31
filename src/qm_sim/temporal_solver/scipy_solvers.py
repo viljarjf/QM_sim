@@ -21,22 +21,21 @@ class ScipySolver(TemporalSolver):
         dt_storage: float = None,
         verbose: bool = True,
     ) -> tuple[np.ndarray, np.ndarray]:
-        pbar = self.tqdm(t0, t_final, verbose)
+        with self.tqdm(t0, t_final, verbose) as pbar:
 
-        # Precalculate the coefficient for negligible speedup
+            def ode_fun(t, y):
+                pbar.progress(t)
+                return self.H(t) @ y
 
-        def ode_fun(t, y):
-            pbar.progress(t)
-            return self.H(t) @ y
-
-        sol = solve_ivp(
-            ode_fun,
-            [t0, t_final],
-            v_0.flatten(),
-            t_eval=np.arange(t0, t_final, dt_storage),
-            first_step=dt,
-            method=self.method,
-        )
+            sol = solve_ivp(
+                ode_fun,
+                [t0, t_final],
+                v_0.flatten(),
+                t_eval=np.arange(t0, t_final, dt_storage),
+                first_step=dt,
+                method=self.method,
+            )
+            pbar.progress(t_final)
         t = sol.t
         psi = [sol.y[:, i].reshape(*self.output_shape) for i in range(len(t))]
 
